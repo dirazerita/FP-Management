@@ -3,6 +3,7 @@ import { nf } from '../shared/fields';
 import { assess, type Monetization } from '../shared/monetization';
 import { safetyOf, type Safety, type SafetyLevel } from '../shared/status';
 import type { AppState, PageRecord } from '../shared/types';
+import { Brand } from './Brand';
 import { Connect } from './Connect';
 import { Detail } from './Detail';
 import { ago, dateTime, fp, short } from './util';
@@ -150,6 +151,7 @@ export function App() {
             onClose={() => setSelected(null)} onRefresh={() => void act(fp.refresh(current.page.id))} onError={setToast} />
         )}
       </div>
+      <Brand />
       {toast && <p className="pesan" role="alert">{toast}</p>}
     </div>
   );

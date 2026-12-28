@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PERMISSIONS } from '../shared/permissions';
 import type { AppState } from '../shared/types';
+import { Brand } from './Brand';
 import { dateTime, fp } from './util';
 
 const Link = ({ href, children }: { href: string; children: string }) => <button type="button" className="tautan" onClick={() => void fp.openLink(href)}>{children}</button>;
@@ -91,6 +92,7 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
           <p className="catatan">{state.encryption ? 'Token dan App secret disimpan terenkripsi di komputer ini dan hanya dikirim ke Facebook.' : 'Komputer ini tidak menyediakan enkripsi, jadi token tidak disimpan dan hilang saat aplikasi ditutup.'}</p>
         </form>
       </div>
+      <Brand />
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BRAND_LINK, BRAND_TEXT, BRAND_URL } from '../src/shared/brand';
 import { cell, toCsv } from '../src/shared/csv';
 import { formatField, PAGE_FIELDS } from '../src/shared/fields';
 import { safeLink } from '../src/shared/links';
@@ -67,6 +68,11 @@ test('pendapatan nol tidak dianggap bukti, dan Monetisasi Konten selalu ditulis 
   assert.equal(m.programs.find((p) => p.id === 'content')!.verdict, 'undangan');
 });
 
+test('brand ditulis persis dan mengarah ke Vibetool.Id', () => {
+  assert.equal(BRAND_TEXT + BRAND_LINK, 'Dibuat Oleh : Harindra Darmawan. Powered By Vibetool.Id');
+  assert.equal(safeLink(BRAND_URL), 'https://vibetool.id/');
+  for (const u of ['http://vibetool.id/', 'https://vibetool.id/lain', 'https://vibetool.id.jahat.com/']) assert.equal(safeLink(u), null, u);
+});
 test('hanya alamat Facebook dan Meta yang bisa dibuka', () => {
   for (const u of ['https://www.facebook.com/1', 'https://transparency.meta.com/x', 'https://developers.facebook.com/apps/creation/']) assert.ok(safeLink(u), u);
   for (const u of ['http://facebook.com', 'https://facebook.com.jahat.id', 'https://jahatfacebook.com', 'javascript:alert(1)', 'file:///etc/passwd', 'https://a@facebook.com', 'https://facebook.com:8443/', 'x']) assert.equal(safeLink(u), null, u);

@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, safeStorage, session, shell } from 'electron';
+import { BRAND_LINK, BRAND_TEXT } from '../shared/brand';
 import { safeLink } from '../shared/links';
 import { PERMISSION_NAMES } from '../shared/permissions';
 import type { ManualState, Reply } from '../shared/types';
@@ -46,7 +47,7 @@ async function start() {
   });
   const openFacebook = async (raw: string): Promise<Reply> => {
     const url = safeLink(raw);
-    if (!url) return { ok: false, message: 'Hanya alamat Facebook dan Meta yang bisa dibuka dari aplikasi.' };
+    if (!url) return { ok: false, message: 'Alamat ini tidak bisa dibuka dari aplikasi.' };
     await shell.openExternal(url);
     return { ok: true, value: undefined };
   };
@@ -106,6 +107,7 @@ async function smoke(c: Controller, dir: string) {
   for (let i = 0; i < 200 && (c.getState().progress.running || !c.getState().pages.length); i++) await wait(100);
   await wait(400);
   const rows = await js<number>(`document.querySelectorAll('[data-uji="baris"]').length`);
+  const brand = await js<string>(`document.querySelector('[data-uji="brand"]').textContent`);
   await shot('2-daftar');
   await js(`document.querySelectorAll('[data-uji="baris"]')[3].click()`);
   const tabs: string[] = [];
@@ -114,7 +116,7 @@ async function smoke(c: Controller, dir: string) {
     tabs.push(await js<string>(`(() => { const t = document.querySelectorAll('[role="tab"]')[${i}]; t.click(); return t.textContent; })()`));
     await shot(`3-detail-${i + 1}`);
   }
-  const result = { ok: rows === c.getState().pages.length && rows > 0 && total >= 5 && !errors.length, rows, tabs, errors, version: app.getVersion(), encryption: c.getState().encryption };
+  const result = { ok: rows === c.getState().pages.length && rows > 0 && total >= 5 && brand === BRAND_TEXT + BRAND_LINK && !errors.length, rows, brand, tabs, errors, version: app.getVersion(), encryption: c.getState().encryption };
   writeFileSync(join(dir, 'hasil.json'), JSON.stringify(result, null, 2));
   app.exit(result.ok ? 0 : 1);
 }

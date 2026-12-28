@@ -147,7 +147,11 @@ svg polygon { fill: var(--tautan); opacity: .12; }
 .isi-tabel th.angka, .isi-tabel td.angka { text-align: right; }
 details { margin-top: 16px; } summary { cursor: pointer; font-weight: 500; }
 .galat { background: var(--merah-l); color: var(--merah); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
-.pesan { position: fixed; right: 24px; bottom: 24px; max-width: 420px; background: var(--utama); color: var(--utama-teks); padding: 12px 16px; border-radius: 8px; overflow-wrap: anywhere; }
+
+.brand { flex: none; padding: 8px 24px; border-top: 1px solid var(--tepi); text-align: center; font-size: 12px; color: var(--redup); }
+.brand button.tautan { font-size: 12px; }
+.sambung .brand { margin-top: 40px; padding-top: 16px; }
+.pesan { position: fixed; right: 24px; bottom: 52px; max-width: 420px; background: var(--utama); color: var(--utama-teks); padding: 12px 16px; border-radius: 8px; overflow-wrap: anywhere; }
 
 .sambung { max-width: 1080px; margin: 0 auto; padding: 32px 32px 60px; }
 .sambung > header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
