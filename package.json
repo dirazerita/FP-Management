@@ -1,7 +1,7 @@
 {
   "name": "fp-management",
   "productName": "FP Management",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Aplikasi desktop untuk mengecek semua Fanpage di satu akun Facebook lewat API resmi.",
   "author": "Rynz",
   "private": true,

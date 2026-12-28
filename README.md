@@ -93,4 +93,4 @@ Release baru: naikkan versi di `package.json`, tulis catatan di `docs/rilis/v<ve
 - `src/renderer`: antarmuka
 - `src/main/demo.ts`: data contoh, melewati jalur kode yang sama dengan data asli
 
-Semua uji memakai Facebook tiruan. Versi 1.0.0 belum pernah dijalankan dengan akun Facebook asli.
+Semua uji memakai Facebook tiruan. Aplikasi ini belum pernah dijalankan dengan akun Facebook asli.
