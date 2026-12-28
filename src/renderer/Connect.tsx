@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PERMISSIONS } from '../shared/permissions';
 import type { AppState } from '../shared/types';
 import { Brand } from './Brand';
+import { Icon } from './Icon';
 import { dateTime, fp } from './util';
 
 const Link = ({ href, children }: { href: string; children: string }) => <button type="button" className="tautan" onClick={() => void fp.openLink(href)}>{children}</button>;
@@ -25,12 +26,18 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
   const submit = () => void run(way === 'login' ? fp.startLogin({ appId, appSecret: secret, scopes }) : fp.useToken({ token, appId, appSecret: secret }));
 
   return (
+    <div className="layar" data-gulir="">
     <main className="sambung">
-      <header>
-        <h1>{onClose ? 'Akun Facebook' : 'Cek semua Fanpage Anda'}</h1>
+      <header className="atas">
+        <strong className="merek">FP Management</strong>
         {onClose ? <button onClick={onClose}>Kembali ke daftar</button>
           : <button data-uji="contoh" disabled={busy} onClick={() => void run(fp.openDemo())}>Lihat dengan data contoh</button>}
       </header>
+
+      <div className="pembuka besar">
+        <h1>{onClose ? 'Akun Facebook' : 'Cek semua Fanpage Anda'}</h1>
+        <p>Aplikasi membaca Fanpage lewat API resmi Facebook, memakai aplikasi Meta milik Anda sendiri. Menyiapkannya cukup sekali. Aplikasi ini hanya membaca dan tidak pernah memposting atau mengubah apa pun.</p>
+      </div>
 
       {state.account && !state.account.demo && (
         <section className="kartu">
@@ -41,11 +48,9 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
       )}
       {state.account?.demo && <section className="kartu"><p>Anda sedang melihat data contoh.</p><button onClick={() => void fp.disconnect().then(onDone)}>Tutup data contoh</button></section>}
 
-      <p className="pengantar">Aplikasi membaca Fanpage lewat API resmi Facebook, memakai aplikasi Meta milik Anda sendiri. Menyiapkannya cukup sekali. Aplikasi ini hanya membaca dan tidak pernah memposting atau mengubah apa pun.</p>
-
       <div className="dua">
-        <section>
-          <h2>Siapkan aplikasi Meta</h2>
+        <section className="kartu-besar">
+          <h2><Icon name="kunci" />Siapkan aplikasi Meta</h2>
           <ol className="langkah">
             <li>Buka <Link href="https://developers.facebook.com/apps/creation/">halaman buat aplikasi Meta</Link> dan masuk dengan akun Facebook yang mengelola Fanpage.</li>
             <li>Isi nama aplikasi dan email. Di bagian <b>Use cases</b>, pilih <b>Manage everything on your Page</b>.</li>
@@ -58,8 +63,8 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
           <p className="catatan">Biarkan aplikasi Meta dalam mode Development. Karena Anda sendiri pemiliknya, peninjauan oleh Meta (App Review) tidak diperlukan untuk membaca Fanpage Anda sendiri.</p>
         </section>
 
-        <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <h2>Hubungkan akun</h2>
+        <form className="kartu-besar" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+          <h2><Icon name="sambung" />Hubungkan akun</h2>
           <div className="pilih" role="group" aria-label="Cara menghubungkan">
             <button type="button" aria-pressed={way === 'login'} onClick={() => setWay('login')}>Login lewat browser</button>
             <button type="button" aria-pressed={way === 'token'} onClick={() => setWay('token')}>Tempel token</button>
@@ -92,7 +97,8 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
           <p className="catatan">{state.encryption ? 'Token dan App secret disimpan terenkripsi di komputer ini dan hanya dikirim ke Facebook.' : 'Komputer ini tidak menyediakan enkripsi, jadi token tidak disimpan dan hilang saat aplikasi ditutup.'}</p>
         </form>
       </div>
-      <Brand />
     </main>
+    <Brand />
+    </div>
   );
 }

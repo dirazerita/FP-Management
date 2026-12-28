@@ -4,6 +4,7 @@ import { NOTE_LABEL, type Criterion, type Program } from '../shared/monetization
 import { actionLabel, eventLabel, featureLabel, isActiveRestriction } from '../shared/status';
 import type { DailyPoint, ManualNote, ManualState, PageRecord, Result } from '../shared/types';
 import { Avatar, MonetPill, SafetyPill, type Row } from './App';
+import { Icon } from './Icon';
 import { ago, dateOnly, dateTime, fp } from './util';
 
 const TABS = ['Ringkasan', 'Status aman', 'Monetisasi', 'Statistik', 'Konten', 'Semua detail'] as const;
@@ -30,7 +31,7 @@ export function Detail({ row, note, busy, onClose, onRefresh, onError }: {
         </div>
       </header>
       <div role="tablist" className="tab">{TABS.map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
-      <div className="badan" role="tabpanel">
+      <div className="badan" data-gulir="" role="tabpanel">
         {page.accessError && <p className="galat">{page.accessError.message}</p>}
         {tab === 'Ringkasan' && <Ringkasan row={row} go={setTab} />}
         {tab === 'Status aman' && <Status row={row} open={open} />}
@@ -59,8 +60,8 @@ function Ringkasan({ row, go }: { row: Row; go(t: Tab): void }) {
   return (
     <>
       <div className="vonis">
-        <button onClick={() => go('Status aman')}><span>Status aman</span><SafetyPill s={safety} /><p>{safety.summary}</p></button>
-        <button onClick={() => go('Monetisasi')}><span>Monetisasi</span><MonetPill m={monet} /><p>{monet.shortages.length ? `${monet.shortages.length} kekurangan. ${monet.shortages[0]}` : monet.summary}</p></button>
+        <button onClick={() => go('Status aman')}><span><Icon name="perisai" />Status aman</span><SafetyPill s={safety} /><p>{safety.summary}</p></button>
+        <button onClick={() => go('Monetisasi')}><span><Icon name="koin" />Monetisasi</span><MonetPill m={monet} /><p>{monet.shortages.length ? `${monet.shortages.length} kekurangan. ${monet.shortages[0]}` : monet.summary}</p></button>
       </div>
       <dl className="kisi">
         <Angka label="Pengikut" value={typeof f === 'number' ? nf.format(f) : null} sub={change === null ? undefined : `${change >= 0 ? '+' : ''}${nf.format(change)} dalam 28 hari`} />
@@ -168,12 +169,17 @@ function Grafik({ title, points }: { title: string; points: DailyPoint[] }) {
   const values = points.map((p) => p.value);
   const top = Math.max(...values); const low = Math.min(...values);
   const floor = title === 'Pengikut' ? low : 0; const span = top - floor || 1;
-  const xy = points.map((p, i) => `${((i / Math.max(1, points.length - 1)) * W).toFixed(1)},${(H - 6 - ((p.value - floor) / span) * (H - 16)).toFixed(1)}`);
+  const line = title === 'Pengikut';
+  const y = (v: number) => (H - 4 - ((v - floor) / span) * (H - 12));
+  const xy = points.map((p, i) => `${((i / Math.max(1, points.length - 1)) * W).toFixed(1)},${y(p.value).toFixed(1)}`);
+  const slot = W / points.length;
   return (
     <figure>
       <figcaption>{title}<small>{dateOnly(points[0]!.date)} sampai {dateOnly(points.at(-1)!.date)} · terendah {nf.format(low)}, tertinggi {nf.format(top)}</small></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Grafik ${title}, terendah ${nf.format(low)}, tertinggi ${nf.format(top)}`} preserveAspectRatio="none">
-        <polygon points={`0,${H} ${xy.join(' ')} ${W},${H}`} /><polyline points={xy.join(' ')} vectorEffect="non-scaling-stroke" />
+      <svg className="grafik" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Grafik ${title}, terendah ${nf.format(low)}, tertinggi ${nf.format(top)}`} preserveAspectRatio="none">
+        {line
+          ? <><polygon points={`0,${H} ${xy.join(' ')} ${W},${H}`} /><polyline points={xy.join(' ')} vectorEffect="non-scaling-stroke" /></>
+          : points.map((p, i) => <rect key={p.date} className={p.value === top && top > 0 ? 'puncak' : undefined} x={i * slot + slot * 0.14} width={slot * 0.72} y={y(p.value)} height={H - y(p.value)}><title>{`${dateOnly(p.date)}: ${nf.format(p.value)}`}</title></rect>)}
       </svg>
     </figure>
   );

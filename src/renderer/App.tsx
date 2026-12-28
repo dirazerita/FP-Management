@@ -6,6 +6,7 @@ import type { AppState, PageRecord } from '../shared/types';
 import { Brand } from './Brand';
 import { Connect } from './Connect';
 import { Detail } from './Detail';
+import { Icon } from './Icon';
 import { ago, dateTime, fp, short } from './util';
 
 export interface Row { page: PageRecord; safety: Safety; monet: Monetization }
@@ -67,6 +68,8 @@ export function App() {
   const { account, progress } = state;
   const current = rows.find((r) => r.page.id === selected) ?? null;
   const total = rows.reduce((a, r) => a + (followers(r.page) ?? 0), 0);
+  const safe = rows.filter((r) => r.safety.level === 'aman').length;
+  const unknown = rows.filter((r) => r.safety.level === 'tidak-diketahui').length;
   const missing = account.permissions.filter((p) => p.status !== 'granted');
   const expires = account.tokenExpiresAt ? new Date(account.tokenExpiresAt).getTime() : null;
   const latest = rows.map((r) => r.page.checkedAt).filter((x): x is string => Boolean(x)).sort().at(-1);
@@ -102,26 +105,33 @@ export function App() {
       )}
 
       <div className={current ? 'isi terbelah' : 'isi'}>
-        <section className="daftar" aria-label="Daftar Fanpage">
+        <section className="daftar" data-gulir="" aria-label="Daftar Fanpage">
+          {!current && (
+            <div className="pembuka">
+              <h2>{rows.length ? `${nf.format(rows.length)} Fanpage di akun ini` : progress.running ? 'Mencari Fanpage Anda' : 'Belum ada Fanpage'}</h2>
+              {rows.length > 0 && <p>{nf.format(total)} pengikut di semua Fanpage. {safe} aman, {rows.length - safe - unknown} perlu perhatian, {unknown} belum diketahui.</p>}
+            </div>
+          )}
+          <div className="panel">
+          <div className="lekat">
           <div className="saring">
             <button aria-pressed={level === null} onClick={() => setLevel(null)}>Semua <b>{rows.length}</b></button>
             {LEVELS.map((l) => {
               const n = rows.filter((r) => r.safety.level === l.id).length;
               return n || level === l.id ? <button key={l.id} aria-pressed={level === l.id} onClick={() => setLevel(level === l.id ? null : l.id)}><span className={`titik aman-${l.id}`} aria-hidden="true" />{l.label} <b>{n}</b></button> : null;
             })}
-            {!current && <span className="jumlah">{nf.format(total)} pengikut di semua Fanpage</span>}
           </div>
           <div className="cari">
-            <input type="search" placeholder="Cari nama, kategori, atau ID" aria-label="Cari Fanpage" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <span className="kotak-cari"><Icon name="cari" /><input type="search" placeholder="Cari nama, kategori, atau ID" aria-label="Cari Fanpage" value={query} onChange={(e) => setQuery(e.target.value)} /></span>
             <select aria-label="Urutkan" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               <option value="masalah">Bermasalah dulu</option><option value="pengikut">Pengikut terbanyak</option><option value="monetisasi">Monetisasi</option>
               <option value="postingan">Postingan terbaru</option><option value="nama">Nama</option>
             </select>
           </div>
-          <div className="gulir">
           {!current && (
             <div className="baris kepala" aria-hidden="true"><span>Fanpage</span><span>Pengikut</span><span>Status aman</span><span>Monetisasi</span><span>Tayangan 28 hari</span><span>Postingan terakhir</span></div>
           )}
+          </div>
           <ul>
             {shown.map((r) => {
               const f = followers(r.page); const lp = lastPost(r.page);
