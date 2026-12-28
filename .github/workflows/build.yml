@@ -1,0 +1,60 @@
+name: Uji dan bangun
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:win
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Pasang Setup dan buka aplikasi yang terpasang
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem release/FP-Management-Setup-*.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'FP Management.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Aplikasi tidak terpasang' }
+          node scripts/smoke.mjs uji-setup $exe.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $r = Get-Content uji-setup/hasil.json | ConvertFrom-Json
+          if (-not $r.encryption) { throw 'Enkripsi Windows tidak tersedia' }
+      - name: Buka versi Portable
+        shell: pwsh
+        run: node scripts/smoke.mjs uji-portable (Get-ChildItem release/FP-Management-Portable-*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gambar-uji-windows
+          path: |
+            uji-setup/*.png
+            uji-setup/hasil.json
+            uji-portable/hasil.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FP-Management-Windows
+          path: release/FP-Management-*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
