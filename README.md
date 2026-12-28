@@ -6,9 +6,10 @@ Aplikasi hanya **membaca**. Tidak ada fitur memposting, mengubah, atau menghapus
 
 ## Mengunduh
 
-1. Masuk ke GitHub, buka tab **Actions** di repo ini, lalu pilih hasil terbaru **Uji dan bangun** yang bertanda centang hijau.
-2. Di bagian **Artifacts**, unduh **FP-Management-Windows** (tersedia 90 hari) dan ekstrak.
-3. Jalankan `FP-Management-Setup` untuk memasang, atau `FP-Management-Portable` untuk memakai tanpa memasang.
+Buka [halaman Releases](https://github.com/dirazerita/FP-Management/releases), pilih versi teratas, lalu unduh salah satu:
+
+- `FP-Management-Setup`: dipasang seperti aplikasi biasa.
+- `FP-Management-Portable`: langsung dibuka tanpa dipasang.
 
 Berkasnya belum ditandatangani, jadi Windows bisa menampilkan peringatan SmartScreen. Pilih **More info**, lalu **Run anyway**.
 
@@ -84,6 +85,8 @@ npm start          # membangun dan membuka aplikasi
 npm test           # uji otomatis dengan Facebook tiruan
 npm run dist:win   # membuat Setup dan Portable
 ```
+
+Release baru: naikkan versi di `package.json`, tulis catatan di `docs/rilis/v<versi>.md`, lalu jalankan workflow **Uji dan bangun** dari tab Actions dengan isian `v<versi>`.
 
 - `src/shared`: daftar field, penilaian status dan monetisasi, CSV
 - `src/main`: klien Graph API (hanya GET), pengumpul data, login, penyimpanan

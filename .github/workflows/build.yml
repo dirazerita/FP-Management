@@ -2,6 +2,10 @@ name: Uji dan bangun
 on:
   push:
   workflow_dispatch:
+    inputs:
+      rilis:
+        description: 'Tag release, misalnya v1.0.0 (kosongkan untuk uji saja)'
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -58,3 +62,29 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 90
+  rilis:
+    if: github.event_name == 'workflow_dispatch' && inputs.rilis != ''
+    needs: [uji, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: FP-Management-Windows, path: berkas }
+      - name: Terbitkan sebagai pre-release
+        env:
+          TAG: ${{ inputs.rilis }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          versi=$(node -p "require('./package.json').version")
+          [ "$TAG" = "v$versi" ] || { echo "Tag $TAG tidak sama dengan versi $versi"; exit 1; }
+          test -f "docs/rilis/$TAG.md"
+          cd berkas
+          test -f "FP-Management-Setup-$versi.exe"
+          test -f "FP-Management-Portable-$versi.exe"
+          sha256sum FP-Management-*.exe | tee SHA256SUMS.txt
+          gh release create "$TAG" FP-Management-*.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "FP Management $TAG" --notes-file "../docs/rilis/$TAG.md" --prerelease
