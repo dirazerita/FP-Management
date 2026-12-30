@@ -25,7 +25,7 @@ let win: BrowserWindow | null = null;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: 'FP Management', backgroundColor: '#1d2b4e',
+    width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: 'FP Management', backgroundColor: '#050b14',
     webPreferences: { preload: join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, devTools: !app.isPackaged },
   });
   win.once('ready-to-show', () => win?.show());
@@ -109,17 +109,15 @@ async function smoke(c: Controller, dir: string) {
   const rows = await js<number>(`document.querySelectorAll('[data-uji="baris"]').length`);
   const brand = await js<string>(`document.querySelector('[data-uji="brand"]').textContent`);
   await shot('2-daftar');
-  // Lapisan latar harus bergeser dengan kecepatan berbeda saat digulir, dan diam bila Windows meminta gerak dikurangi.
-  const gulir = (sel: string, y: number) => js<{ y: number; geser: number[]; diam: boolean; ms: number }>(`(async () => {
-    const el = document.querySelector('${sel}'); const t = []; let last = performance.now();
-    el.scrollTop = ${y};
+  // Radar harus berputar, dan diam bila Windows meminta gerak dikurangi atau jendela tidak dipakai.
+  const radar = await js<{ gerak: boolean; harusDiam: boolean; ms: number }>(`(async () => {
+    const sudut = () => getComputedStyle(document.querySelector('.sapuan')).transform;
+    const awal = sudut(); const t = []; let last = performance.now();
     for (let i = 0; i < 45; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); t.push(n - last); last = n; }
-    const geser = [...document.querySelectorAll('[data-laju]')].map((e) => new DOMMatrix(getComputedStyle(e).transform).m42);
-    return { y: el.scrollTop, geser, diam: matchMedia('(prefers-reduced-motion: reduce)').matches, ms: Math.round(t.sort((a, b) => a - b)[Math.floor(t.length * .95)]) };
+    return { gerak: sudut() !== awal, harusDiam: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('istirahat'), ms: Math.round(t.sort((a, b) => a - b)[Math.floor(t.length * .95)]) };
   })()`);
-  const lapisan = await gulir('.daftar', 400);
-  const parallax = lapisan.geser.length === 5 && lapisan.y > 0
-    && (lapisan.diam ? lapisan.geser.every((g) => g === 0) : lapisan.geser.every((g, i) => g < 0 && (i === 0 || g < lapisan.geser[i - 1]!)));
+  const fonts = await js<string[]>(`document.fonts.ready.then((f) => [...new Set([...f].filter((x) => x.status === 'loaded').map((x) => x.family))].sort())`);
+  await js(`document.querySelector('.daftar').scrollTop = 400`);
   await shot('2-daftar-digulir');
   await js(`document.querySelectorAll('[data-uji="baris"]')[3].click()`);
   const tabs: string[] = [];
@@ -128,7 +126,7 @@ async function smoke(c: Controller, dir: string) {
     tabs.push(await js<string>(`(() => { const t = document.querySelectorAll('[role="tab"]')[${i}]; t.click(); return t.textContent; })()`));
     await shot(`3-detail-${i + 1}`);
   }
-  const result = { ok: rows === c.getState().pages.length && rows > 0 && total >= 5 && brand === BRAND_TEXT + BRAND_LINK && parallax && !errors.length, rows, brand, parallax, lapisan, tabs, errors, version: app.getVersion(), encryption: c.getState().encryption };
+  const result = { ok: rows === c.getState().pages.length && rows > 0 && total >= 5 && brand === BRAND_TEXT + BRAND_LINK && radar.gerak !== radar.harusDiam && fonts.length === 2 && !errors.length, rows, brand, radar, fonts, tabs, errors, version: app.getVersion(), encryption: c.getState().encryption };
   writeFileSync(join(dir, 'hasil.json'), JSON.stringify(result, null, 2));
   app.exit(result.ok ? 0 : 1);
 }

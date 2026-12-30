@@ -11,5 +11,6 @@ if (process.argv.includes('--tests')) {
   await build({ ...common, minify: true, entryPoints: { main: 'src/main/main.ts', preload: 'src/main/preload.ts' }, outdir: 'dist', platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] });
   await build({ ...common, minify: true, entryPoints: { renderer: 'src/renderer/main.tsx', style: 'src/renderer/style.css' }, outdir: 'dist', platform: 'browser', format: 'iife', target: 'chrome140', jsx: 'automatic', loader: { '.woff2': 'file' }, assetNames: '[name]', define: { 'process.env.NODE_ENV': '"production"' } });
   cpSync('src/renderer/index.html', 'dist/index.html');
-  cpSync('node_modules/@fontsource-variable/manrope/LICENSE', 'dist/Manrope-OFL.txt');
+  cpSync('node_modules/@fontsource-variable/oswald/LICENSE', 'dist/Oswald-OFL.txt');
+  cpSync('node_modules/@fontsource-variable/jetbrains-mono/LICENSE', 'dist/JetBrainsMono-OFL.txt');
 }

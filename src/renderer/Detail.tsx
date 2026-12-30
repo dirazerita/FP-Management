@@ -31,7 +31,7 @@ export function Detail({ row, note, busy, onClose, onRefresh, onError }: {
         </div>
       </header>
       <div role="tablist" className="tab">{TABS.map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
-      <div className="badan" data-gulir="" role="tabpanel">
+      <div className="badan" role="tabpanel">
         {page.accessError && <p className="galat">{page.accessError.message}</p>}
         {tab === 'Ringkasan' && <Ringkasan row={row} go={setTab} />}
         {tab === 'Status aman' && <Status row={row} open={open} />}
@@ -177,6 +177,10 @@ function Grafik({ title, points }: { title: string; points: DailyPoint[] }) {
     <figure>
       <figcaption>{title}<small>{dateOnly(points[0]!.date)} sampai {dateOnly(points.at(-1)!.date)} · terendah {nf.format(low)}, tertinggi {nf.format(top)}</small></figcaption>
       <svg className="grafik" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Grafik ${title}, terendah ${nf.format(low)}, tertinggi ${nf.format(top)}`} preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="batang" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="g1" /><stop offset="1" className="g2" /></linearGradient>
+          <linearGradient id="batang-puncak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="g3" /><stop offset="1" className="g4" /></linearGradient>
+        </defs>
         {line
           ? <><polygon points={`0,${H} ${xy.join(' ')} ${W},${H}`} /><polyline points={xy.join(' ')} vectorEffect="non-scaling-stroke" /></>
           : points.map((p, i) => <rect key={p.date} className={p.value === top && top > 0 ? 'puncak' : undefined} x={i * slot + slot * 0.14} width={slot * 0.72} y={y(p.value)} height={H - y(p.value)}><title>{`${dateOnly(p.date)}: ${nf.format(p.value)}`}</title></rect>)}

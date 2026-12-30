@@ -26,7 +26,7 @@ export function Connect({ state, onClose, onDone }: { state: AppState; onClose: 
   const submit = () => void run(way === 'login' ? fp.startLogin({ appId, appSecret: secret, scopes }) : fp.useToken({ token, appId, appSecret: secret }));
 
   return (
-    <div className="layar" data-gulir="">
+    <div className="layar">
     <main className="sambung">
       <header className="atas">
         <strong className="merek">FP Management</strong>

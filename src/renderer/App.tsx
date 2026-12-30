@@ -105,7 +105,7 @@ export function App() {
       )}
 
       <div className={current ? 'isi terbelah' : 'isi'}>
-        <section className="daftar" data-gulir="" aria-label="Daftar Fanpage">
+        <section className="daftar" aria-label="Daftar Fanpage">
           {!current && (
             <div className="pembuka">
               <h2>{rows.length ? `${nf.format(rows.length)} Fanpage di akun ini` : progress.running ? 'Mencari Fanpage Anda' : 'Belum ada Fanpage'}</h2>
